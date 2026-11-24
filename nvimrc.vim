@@ -137,6 +137,8 @@ endfor
 " LSPs:
 luafile ~/.config/nvim/rcmodules/lua/lsp-python.lua
 " luafile ~/.config/nvim/rcmodules/lua/lsp-sql.lua  "not needed, treesitter highlights SQL
+" SQL: highlight the name under the cursor, gd to its CTE / alias (no LSP)
+luafile ~/.config/nvim/rcmodules/lua/sql.lua
 luafile ~/.config/nvim/rcmodules/lua/lsp-vim.lua
 luafile ~/.config/nvim/rcmodules/lua/lsp-css.lua
 luafile ~/.config/nvim/rcmodules/lua/lsp-js.lua

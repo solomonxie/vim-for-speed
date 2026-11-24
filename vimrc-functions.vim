@@ -404,7 +404,8 @@ endfunction
 
 function! SendContextToAI(...) range
     " Send current file path + line (or visual line range), plus an optional
-    " trailing message, to the tmux pane on the right.
+    " trailing message, to a tmux pane: the one on the left, or g:ai_pane (e.g. '{right-of}', '%3').
+    let l:pane = get(g:, 'ai_pane', '{left-of}')
     if a:firstline == a:lastline
         let l:loc = expand('%') . ':L' . a:firstline
     else
@@ -417,13 +418,13 @@ function! SendContextToAI(...) range
     else
         let l:msg .= "\n"
     endif
-    call system('tmux send-keys -t "{right-of}" -l ' . shellescape(l:msg))
+    call system('tmux send-keys -t ' . shellescape(l:pane) . ' -l ' . shellescape(l:msg))
     if l:has_question
         " A pasted "\n" just inserts a line break in the prompt box, it
         " doesn't submit — send a real Enter keystroke to ask right away.
-        call system('tmux send-keys -t "{right-of}" Enter')
+        call system('tmux send-keys -t ' . shellescape(l:pane) . ' Enter')
     endif
-    call system('tmux select-pane -t "{right-of}"')
+    call system('tmux select-pane -t ' . shellescape(l:pane))
 endfunction
 
 

@@ -29,10 +29,10 @@ let g:any_jump_remove_comments_from_results = 1
 let g:any_jump_references_only_for_current_filetype = 0
 let g:any_jump_ignored_files = ['*.tmp', '*.temp', '*.log', '*.json', '*.yaml']
 
-" Hide test files from the results (on by default; X in the results window toggles)
+" X in the results window hides / shows test files (shown by default)
 let s:any_jump_test_globs = ['tests/**', 'test/**', '__tests__/**', 'test_*.py', '*_test.py', '*_test.go', '*.test.*', '*.spec.*', 'conftest.py']
 let s:any_jump_base_ignores = copy(g:any_jump_ignored_files)
-let g:any_jump_hide_tests = get(g:, 'any_jump_hide_tests', 1)
+let g:any_jump_hide_tests = get(g:, 'any_jump_hide_tests', 0)
 
 function! s:AnyJumpApplyTestFilter() abort
     let g:any_jump_ignored_files = s:any_jump_base_ignores + (g:any_jump_hide_tests ? s:any_jump_test_globs : [])

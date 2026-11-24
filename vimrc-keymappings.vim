@@ -26,9 +26,8 @@ inoremap <expr><TAB> pumvisible() ? "\<C-n>" : "\<TAB>"
 
 " --- ALPHABET ---
 vnoremap br "1y:bufdo %s/<C-r>1/<C-r>1/ge \| update
-" nnoremap fw /<C-r>+<CR>
-" nnoremap fw :call SearchInFile('<C-r>+')<CR>
-" Search clipboard text literally (\V: no regex; special chars and multi-line OK)
+" fw / fp: search clipboard text literally (\V: no regex; special chars and multi-line OK)
+nnoremap <silent> fw :let @/ = '\V' . substitute(escape(trim(getreg('+'), "\n", 2), '\/'), '\n', '\\n', 'g') \| call histadd('/', @/) \| set hlsearch<CR>n
 nnoremap <silent> fp :let @/ = '\V' . substitute(escape(trim(getreg('+'), "\n", 2), '\/'), '\n', '\\n', 'g') \| call histadd('/', @/) \| set hlsearch<CR>n
 
 " Centralize

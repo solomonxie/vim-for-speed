@@ -50,7 +50,8 @@ require('nvim-treesitter.configs').setup({
         end,
         -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
         -- Using this option may slow down your editor.
-        additional_vim_regex_highlighting = false,
+        -- sql: Jinja ({% if %}, {{ }}) often breaks the whole parse; Vim's regex syntax still colors it
+        additional_vim_regex_highlighting = { 'sql' },
     },
 
     -- Plug 'nvim-treesitter/nvim-treesitter-textobjects'

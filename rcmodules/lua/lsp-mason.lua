@@ -96,6 +96,56 @@ function _G.LspGotoDefinition()
     try(1)
 end
 
+-- gd: where the name under the cursor is first defined in this file: its import line for an
+-- imported name, else the def / assignment. Uses the parser's `locals` query (what names a
+-- definition) and takes the earliest one that is top-level or in a function around the cursor.
+-- Falls back to LspGotoDefinition when there's none. ,d always asks the language server.
+local SCOPE_NODES = { function_declaration = true, function_definition = true, method_definition = true,
+    arrow_function = true, function_expression = true, ['function'] = true, lambda = true,
+    class_declaration = true, class_definition = true, generator_function_declaration = true }
+
+local function enclosing_scope(node)
+    node = node:parent()
+    while node and not SCOPE_NODES[node:type()] do
+        node = node:parent()
+    end
+    return node
+end
+
+function _G.GotoLocalDefinition()
+    local buf = vim.api.nvim_get_current_buf()
+    local ok, parser = pcall(vim.treesitter.get_parser, buf)
+    local node = ok and parser and vim.treesitter.get_node()
+    local query = node and vim.treesitter.query.get(parser:lang(), 'locals')
+    if not query then
+        return LspGotoDefinition()
+    end
+    local name = vim.treesitter.get_node_text(node, buf)
+    local cur_row, cur_col = node:start()
+    local root = parser:parse()[1]:root()
+    local best
+    for id, def in query:iter_captures(root, buf) do
+        if query.captures[id]:find('^local%.definition') and vim.treesitter.get_node_text(def, buf) == name then
+            local scope = enclosing_scope(def)
+            -- a function's own name belongs to the scope around it
+            if scope and scope:named_child(0) and scope:field('name')[1] and scope:field('name')[1]:id() == def:id() then
+                scope = enclosing_scope(scope)
+            end
+            if not scope or vim.treesitter.is_ancestor(scope, node) then
+                local row, col = def:start()
+                if not best or row < best[1] or (row == best[1] and col < best[2]) then
+                    best = { row, col }
+                end
+            end
+        end
+    end
+    if not best or (best[1] == cur_row and best[2] == cur_col) then
+        return LspGotoDefinition()
+    end
+    vim.cmd("normal! m'")
+    vim.api.nvim_win_set_cursor(0, { best[1] + 1, best[2] })
+end
+
 -- TypeScript 7 (Go port) has no tsserver.js: such projects get `tsc --lsp`, others keep ts_ls.
 local ts_markers = { 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lockb', 'bun.lock', '.git' }
 -- Nearest node_modules/typescript folder (what ts_ls would load) that has no tsserver.js

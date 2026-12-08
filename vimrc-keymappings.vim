@@ -242,7 +242,8 @@ cnoremap <Esc>f <S-Right>
 " indentation-based scoping, so it fails to jump to defs outside the
 " current block; use LSP's actual definition lookup instead.
 " LspGotoDefinition (rcmodules/lua/lsp-mason.lua): pylsp first, basedpyright when it finds nothing
-nnoremap <silent> gd :lua (LspGotoDefinition or vim.lsp.buf.definition)()<CR>
+" gd: first definition in this file (the import line for an imported name); ,d: the real one, maybe in another file
+nnoremap <silent> gd :lua (GotoLocalDefinition or vim.lsp.buf.definition)()<CR>
 nnoremap <silent> <Leader>d :lua (LspGotoDefinition or vim.lsp.buf.definition)()<CR>
 " nnoremap <Leader>D :lua vim.diagnostic.open_float()<CR>
 nnoremap <Leader>r :lua vim.lsp.buf.rename('')<LEFT><LEFT>

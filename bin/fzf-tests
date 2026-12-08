@@ -1,0 +1,40 @@
+#!/bin/sh
+# Hide / show test files in fzf's file list (fd) and line search (ag), bound to ctrl-t.
+#   fzf-tests toggle files|ag   run by fzf's transform: prints the actions that flip it
+#   fzf-tests list files|ag 0|1 the list itself, 1 = without test files
+# The prompt carries the state: it starts with "[no tests] " while tests are hidden.
+# AnyJump's X (rcmodules/anyjump.vim) hides the same test files.
+
+GLOBS='tests test __tests__ __mocks__ __snapshots__ __evals__ testing test-helpers test-utils test-postgres test-support test-support.*
+fixtures e2e test_*.py *_test.py *_test.go *.test.* *.spec.* *.snap conftest.py setup-tests.* setupTests.* *-test-setup.*
+*-test-helpers.* *-test-utils.* test-fixtures.* *-mock.* *-mocks.* *-mock-*.* *Mock.*'
+TAG='[no tests] '
+
+list() {
+    excl=''
+    if [ "$2" = 1 ]; then
+        flag='--exclude'
+        [ "$1" = ag ] && flag='--ignore'
+        for g in $GLOBS; do
+            excl="$excl $flag '$g'"
+        done
+    fi
+    if [ "$1" = ag ]; then
+        eval "ag --nogroup --column --color $excl -- '^(?=.)'"
+    else
+        eval "fd --type f --type l --hidden --follow --no-ignore-vcs $excl"
+    fi
+}
+
+case "$1" in
+list)
+    set -f  # keep the globs as text
+    list "$2" "$3"
+    ;;
+toggle)
+    case "$FZF_PROMPT" in
+    "$TAG"*) printf 'change-prompt[%s]+reload:%s list %s 0' "${FZF_PROMPT#"$TAG"}" "$0" "$2" ;;
+    *) printf 'change-prompt[%s%s]+reload:%s list %s 1' "$TAG" "$FZF_PROMPT" "$0" "$2" ;;
+    esac
+    ;;
+esac

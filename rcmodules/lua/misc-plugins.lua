@@ -123,4 +123,23 @@ if string.find(vim.o['runtimepath'], 'nvim%-lsp%-tagbar') then
     })
     -- ff: open the bar on the current file, or jump into it; ! in the bar locks it open.
     vim.keymap.set('n', 'ff', require('nvim-lsp-tagbar').find, { desc = 'File tree, current file revealed' })
+    -- `vim some/folder/`: work in that folder, an empty buffer and the file tree instead of netrw's
+    -- listing (`:e folder/` later still opens netrw)
+    vim.api.nvim_create_autocmd('VimEnter', {
+        nested = true,
+        callback = function()
+            local dir = vim.fn.argc() == 1 and vim.fn.argv(0) or ''
+            if dir == '' or vim.fn.isdirectory(dir) == 0 then
+                return
+            end
+            vim.cmd.cd(vim.fn.fnameescape(dir))
+            local listing = vim.api.nvim_get_current_buf()
+            vim.cmd.enew()
+            if vim.api.nvim_buf_is_valid(listing) and listing ~= vim.api.nvim_get_current_buf() then
+                vim.api.nvim_buf_delete(listing, { force = true })
+            end
+            vim.cmd.argdelete('*')
+            require('nvim-lsp-tagbar').find()
+        end,
+    })
 end

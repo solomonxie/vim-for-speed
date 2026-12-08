@@ -75,6 +75,13 @@ function! s:build_quickfix_list(lines)
   copen
 endfunction
 
+" ctrl-t in fd / fa hides or shows test files (shown by default; the prompt says "[no tests]")
+" (fa matches the line text only, not the file path: --nth 4..)
+command! -bang -nargs=? -complete=dir Files call fzf#vim#files(<q-args>, fzf#vim#with_preview(
+    \ {'options': ['--bind', 'ctrl-t:transform:' . expand('~/.config/nvim/bin/fzf-tests') . ' toggle files']}), <bang>0)
+command! -bang -nargs=* Ag call fzf#vim#ag(<q-args>, {'options': ['--delimiter', ':', '--nth', '4..',
+    \ '--bind', 'ctrl-t:transform:' . expand('~/.config/nvim/bin/fzf-tests') . ' toggle ag']}, <bang>0)
+
 "">> KEY MAPPINGS
 nnoremap fd :Files<CR>
 nnoremap fa :Ag<CR>
@@ -165,8 +172,6 @@ let g:fzf_action = {
 "     \   "rg --column --line-number --no-heading --color=always --smart-case ".shellescape(<q-args>), 1,
 "     \   {'options': '--delimiter : --nth 4..'}, <bang>0)
 
-" [Ag] disable matching file path
-command! -bang -nargs=* Ag call fzf#vim#ag(<q-args>, {'options': '--delimiter : --nth 4..'}, <bang>0)
 
 
 " MUST BE PLACED AFTER SETTINGS

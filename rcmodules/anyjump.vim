@@ -30,7 +30,11 @@ let g:any_jump_references_only_for_current_filetype = 0
 let g:any_jump_ignored_files = ['*.tmp', '*.temp', '*.log', '*.json', '*.yaml']
 
 " X in the results window hides / shows test files (shown by default)
-let s:any_jump_test_globs = ['tests/**', 'test/**', '__tests__/**', 'test_*.py', '*_test.py', '*_test.go', '*.test.*', '*.spec.*', 'conftest.py']
+" same list as fd / fa's ctrl-t (bin/fzf-tests)
+let s:any_jump_test_globs = ['tests/**', 'test/**', '__tests__/**', '__mocks__/**', '__snapshots__/**', '__evals__/**',
+    \ 'testing/**', 'test-helpers/**', 'test-utils/**', 'test-postgres/**', 'test-support/**', 'test-support.*', 'fixtures/**', 'e2e/**',
+    \ 'test_*.py', '*_test.py', '*_test.go', '*.test.*', '*.spec.*', '*.snap', 'conftest.py', 'setup-tests.*', 'setupTests.*', '*-test-setup.*',
+    \ '*-test-helpers.*', '*-test-utils.*', 'test-fixtures.*', '*-mock.*', '*-mocks.*', '*-mock-*.*', '*Mock.*']
 let s:any_jump_base_ignores = copy(g:any_jump_ignored_files)
 let g:any_jump_hide_tests = get(g:, 'any_jump_hide_tests', 0)
 
